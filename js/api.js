@@ -25,7 +25,7 @@ class PollinationsAPI {
 
     async analyzeImage(base64Image, mode = 'default', userPrompt = '') {
         // Note: polli-connect component handles authentication automatically
-        // No need to check auth here
+        // We'll use the Pollinations SDK which integrates with polli-connect
 
         // Get system prompt based on mode
         const systemPrompt = this.systemPrompts[mode] || this.systemPrompts.default;
@@ -83,43 +83,73 @@ class PollinationsAPI {
             console.log('Mode:', mode);
             console.log('Model:', this.model);
 
-            const response = await fetch(this.baseUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                    // Note: polli-connect component automatically adds auth headers
-                },
-                body: JSON.stringify(payload)
-            });
-
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                console.error('API Error Response:', errorData);
+            // Use Pollinations SDK if available, otherwise fall back to direct fetch
+            let response;
+            
+            if (typeof pollinations !== 'undefined' && pollinations.chat) {
+                console.log('Using Pollinations SDK');
+                // Use SDK which automatically handles authentication
+                const result = await pollinations.chat({
+                    messages: payload.messages,
+                    model: payload.model,
+                    maxTokens: payload.max_tokens,
+                    temperature: payload.temperature
+                });
                 
-                // Handle specific error codes
-                if (response.status === 401) {
-                    throw new Error('API key tidak valid. Silakan hubungkan ulang ke Pollinations Pay.');
-                } else if (response.status === 402) {
-                    throw new Error('Saldo Pollen Anda habis. Silakan isi ulang saldo di Pollinations Pay.');
-                } else if (response.status === 429) {
-                    throw new Error('Terlalu banyak permintaan. Silakan tunggu sebentar.');
-                } else if (response.status === 500) {
-                    throw new Error('Server Pollinations mengalami masalah. Silakan coba lagi nanti.');
-                } else {
-                    throw new Error(`API Error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
-                }
-            }
-
-            const data = await response.json();
-            console.log('API Response received');
-
-            // Extract result text
-            if (data.choices && data.choices.length > 0) {
-                const resultText = data.choices[0].message.content;
-                console.log('Analysis result:', resultText.substring(0, 100) + '...');
-                return resultText;
+                // SDK returns the content directly
+                console.log('API Response received from SDK');
+                return result;
             } else {
-                throw new Error('Respons API tidak valid atau kosong');
+                console.log('Using direct fetch with stored API key');
+                // Fallback: Try to get API key from localStorage (saved by polli-connect)
+                const apiKey = localStorage.getItem('lihataja_api_key') || 
+                              localStorage.getItem('pollinations_api_key') ||
+                              localStorage.getItem('pollinations-api-key');
+                
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+                
+                if (apiKey) {
+                    headers['Authorization'] = `Bearer ${apiKey}`;
+                    console.log('Using API key from localStorage');
+                }
+                
+                response = await fetch(this.baseUrl, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    console.error('API Error Response:', errorData);
+                    
+                    // Handle specific error codes
+                    if (response.status === 401) {
+                        throw new Error('API key tidak valid. Silakan hubungkan ulang ke Pollinations Pay.');
+                    } else if (response.status === 402) {
+                        throw new Error('Saldo Pollen Anda habis. Silakan isi ulang saldo di Pollinations Pay.');
+                    } else if (response.status === 429) {
+                        throw new Error('Terlalu banyak permintaan. Silakan tunggu sebentar.');
+                    } else if (response.status === 500) {
+                        throw new Error('Server Pollinations mengalami masalah. Silakan coba lagi nanti.');
+                    } else {
+                        throw new Error(`API Error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
+                    }
+                }
+
+                const data = await response.json();
+                console.log('API Response received');
+
+                // Extract result text
+                if (data.choices && data.choices.length > 0) {
+                    const resultText = data.choices[0].message.content;
+                    console.log('Analysis result:', resultText.substring(0, 100) + '...');
+                    return resultText;
+                } else {
+                    throw new Error('Respons API tidak valid atau kosong');
+                }
             }
 
         } catch (error) {
