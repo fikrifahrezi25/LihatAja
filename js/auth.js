@@ -18,8 +18,12 @@ class PollinationsAuth {
         // Load saved API key from localStorage
         this.loadApiKey();
         
-        // Update UI based on auth status
-        this.updateAuthUI();
+        // Update UI based on auth status (wait for DOM to be ready)
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => this.updateAuthUI());
+        } else {
+            this.updateAuthUI();
+        }
     }
 
     checkUrlForApiKey() {
