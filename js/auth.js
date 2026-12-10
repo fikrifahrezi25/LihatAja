@@ -41,6 +41,10 @@ class PollinationsAuth {
             console.log('API key received from OAuth redirect');
             this.saveApiKey(apiKey);
             
+            // Also save with pollinations standard key name for SDK
+            localStorage.setItem('pollinations_api_key', apiKey);
+            localStorage.setItem('pollinations-api-key', apiKey);
+            
             // Clean up URL
             if (window.location.hash) {
                 window.location.hash = '';
@@ -61,6 +65,9 @@ class PollinationsAuth {
     saveApiKey(apiKey) {
         this.apiKey = apiKey;
         localStorage.setItem(this.storageKey, apiKey);
+        // Also save with pollinations standard key names for SDK compatibility
+        localStorage.setItem('pollinations_api_key', apiKey);
+        localStorage.setItem('pollinations-api-key', apiKey);
         this.updateAuthUI();
         this.showToast('Berhasil terhubung ke Pollinations Pay!', 'success');
     }
