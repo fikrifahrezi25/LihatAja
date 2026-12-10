@@ -18,12 +18,8 @@ class PollinationsAuth {
         // Load saved API key from localStorage
         this.loadApiKey();
         
-        // Update UI based on auth status (wait for DOM to be ready)
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => this.updateAuthUI());
-        } else {
-            this.updateAuthUI();
-        }
+        // Update UI based on auth status
+        this.updateAuthUI();
     }
 
     checkUrlForApiKey() {
@@ -40,10 +36,6 @@ class PollinationsAuth {
         if (apiKey) {
             console.log('API key received from OAuth redirect');
             this.saveApiKey(apiKey);
-            
-            // Also save with pollinations standard key name for SDK
-            localStorage.setItem('pollinations_api_key', apiKey);
-            localStorage.setItem('pollinations-api-key', apiKey);
             
             // Clean up URL
             if (window.location.hash) {
@@ -65,9 +57,6 @@ class PollinationsAuth {
     saveApiKey(apiKey) {
         this.apiKey = apiKey;
         localStorage.setItem(this.storageKey, apiKey);
-        // Also save with pollinations standard key names for SDK compatibility
-        localStorage.setItem('pollinations_api_key', apiKey);
-        localStorage.setItem('pollinations-api-key', apiKey);
         this.updateAuthUI();
         this.showToast('Berhasil terhubung ke Pollinations Pay!', 'success');
     }
@@ -103,12 +92,6 @@ class PollinationsAuth {
         const authLoading = document.getElementById('authLoading');
         const authConnected = document.getElementById('authConnected');
         const authDisconnected = document.getElementById('authDisconnected');
-
-        // Only update if elements exist (they might not if using polli-connect component)
-        if (!authLoading || !authConnected || !authDisconnected) {
-            console.log('Auth UI elements not found - using polli-connect component');
-            return;
-        }
 
         if (this.isAuthenticated()) {
             authLoading.style.display = 'none';
