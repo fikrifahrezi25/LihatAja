@@ -47,7 +47,14 @@ class LihatAjaApp {
     setupEventListeners() {
         // Camera tap-to-capture
         const cameraContainer = document.getElementById('cameraContainer');
-        cameraContainer.addEventListener('click', () => this.handleCapture());
+        
+        console.log('Setting up camera click listener', cameraContainer);
+        
+        cameraContainer.addEventListener('click', (e) => {
+            console.log('Camera clicked!', e);
+            this.handleCapture();
+        });
+        
         cameraContainer.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
