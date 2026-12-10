@@ -93,6 +93,12 @@ class PollinationsAuth {
         const authConnected = document.getElementById('authConnected');
         const authDisconnected = document.getElementById('authDisconnected');
 
+        // Only update if elements exist (they might not if using polli-connect component)
+        if (!authLoading || !authConnected || !authDisconnected) {
+            console.log('Auth UI elements not found - using polli-connect component');
+            return;
+        }
+
         if (this.isAuthenticated()) {
             authLoading.style.display = 'none';
             authConnected.style.display = 'flex';
