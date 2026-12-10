@@ -24,10 +24,8 @@ class PollinationsAPI {
     }
 
     async analyzeImage(base64Image, mode = 'default', userPrompt = '') {
-        // Check authentication
-        if (!pollinationsAuth.isAuthenticated()) {
-            throw new Error('Belum terhubung ke Pollinations Pay. Silakan hubungkan akun terlebih dahulu.');
-        }
+        // Note: polli-connect component handles authentication automatically
+        // No need to check auth here
 
         // Get system prompt based on mode
         const systemPrompt = this.systemPrompts[mode] || this.systemPrompts.default;
@@ -88,8 +86,8 @@ class PollinationsAPI {
             const response = await fetch(this.baseUrl, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
-                    ...pollinationsAuth.getAuthHeaders()
+                    'Content-Type': 'application/json'
+                    // Note: polli-connect component automatically adds auth headers
                 },
                 body: JSON.stringify(payload)
             });
