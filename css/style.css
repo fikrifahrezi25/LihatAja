@@ -305,10 +305,9 @@ main {
     font-weight: 500;
 }
 
-/* Result Section */
+/* Result Section - Hidden for accessibility (voice-only feedback) */
 .result-section {
-    padding: 2rem 1rem;
-    background-color: var(--bg-primary);
+    display: none !important; /* Not needed for visually impaired users */
 }
 
 .result-container {
