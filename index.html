@@ -8,9 +8,6 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
-     <!-- Pollinations UI for Connect Button -->
-    <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
     
     <title>LihatAja - Asisten Visual AI</title>
     
@@ -20,6 +17,9 @@
     
     <!-- Styles -->
     <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Pollinations UI for Connect Button -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
 </head>
 <body>
     <!-- Header -->
@@ -41,6 +41,14 @@
         
         <!-- Auth Status -->
         <div id="authStatus" class="auth-status" role="status" aria-live="polite">
+            <!-- Pollinations Connect Component -->
+            <polli-connect 
+                app-key="pk_ipQz0ExctKQbLCMl" 
+                budget="5" 
+                expiry="30" 
+                models="openai,gemini-flash">
+            </polli-connect>
+            
             <div id="authLoading" class="auth-loading" style="display:none;">
                 <span>Memeriksa koneksi...</span>
             </div>
@@ -160,6 +168,16 @@
             </div>
         </section>
     </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <a href="https://pollinations.ai/?ref=badge">
+            <img
+                src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg"
+                alt="Made with pollinations.ai"
+            >
+        </a>
+    </footer>
 
     <!-- Settings Modal -->
     <div id="settingsModal" class="modal" style="display:none;" role="dialog" aria-labelledby="settingsTitle" aria-modal="true">
