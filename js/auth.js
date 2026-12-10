@@ -80,11 +80,9 @@ class PollinationsAuth {
         // Get current page URL for redirect
         const redirectUrl = encodeURIComponent(window.location.href);
         
-        // Optional: app_key for specific app identification
-        const appKey = 'lihataja'; // You can customize this
-        
-        // Build authorization URL
-        const authUrl = `${this.authUrl}?redirect_url=${redirectUrl}&app_key=${appKey}`;
+        // Build authorization URL (without app_key since it's optional and needs pre-registration)
+        // If you have a registered app_key from Pollinations, add: &app_key=YOUR_KEY
+        const authUrl = `${this.authUrl}?redirect_url=${redirectUrl}`;
         
         console.log('Redirecting to Pollinations authorization...');
         window.location.href = authUrl;
