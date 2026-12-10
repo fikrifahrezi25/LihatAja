@@ -48,20 +48,6 @@
                 expiry="30" 
                 models="openai,gemini-flash">
             </polli-connect>
-            
-            <div id="authLoading" class="auth-loading" style="display:none;">
-                <span>Memeriksa koneksi...</span>
-            </div>
-            <div id="authConnected" class="auth-connected" style="display:none;">
-                <span class="status-indicator">🟢</span>
-                <span>Terhubung ke Pollinations Pay</span>
-                <button id="disconnectBtn" class="btn-link">Putuskan</button>
-            </div>
-            <div id="authDisconnected" class="auth-disconnected">
-                <span class="status-indicator">🔴</span>
-                <span>Belum terhubung</span>
-                <button id="connectBtn" class="btn-primary btn-small">Hubungkan Pollinations Pay</button>
-            </div>
         </div>
     </header>
 
@@ -170,7 +156,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="footer">
+    <footer class="footer" style="text-align: center;">
         <a href="https://pollinations.ai/?ref=badge">
             <img
                 src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg"
