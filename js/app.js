@@ -47,14 +47,7 @@ class LihatAjaApp {
     setupEventListeners() {
         // Camera tap-to-capture
         const cameraContainer = document.getElementById('cameraContainer');
-        
-        console.log('Setting up camera click listener', cameraContainer);
-        
-        cameraContainer.addEventListener('click', (e) => {
-            console.log('Camera clicked!', e);
-            this.handleCapture();
-        });
-        
+        cameraContainer.addEventListener('click', () => this.handleCapture());
         cameraContainer.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
@@ -78,6 +71,10 @@ class LihatAjaApp {
         document.getElementById('speechRate').addEventListener('change', (e) => {
             speechManager.setSpeechRate(e.target.value);
         });
+
+        // Action buttons
+        document.getElementById('newCaptureBtn').addEventListener('click', () => this.showCameraView());
+        document.getElementById('saveHistoryBtn').addEventListener('click', () => this.saveToHistory());
 
         // History
         document.getElementById('clearHistoryBtn').addEventListener('click', () => this.clearHistory());
@@ -144,9 +141,13 @@ class LihatAjaApp {
     async handleCapture() {
         if (this.isProcessing) return;
 
-        // Note: polli-connect component handles authentication automatically
-        // We can proceed directly to capture
-        
+        // Check auth
+        if (!pollinationsAuth.isAuthenticated()) {
+            this.showError('Silakan hubungkan Pollinations Pay terlebih dahulu');
+            speechManager.speak('Silakan hubungkan Pollinations Pay terlebih dahulu');
+            return;
+        }
+
         // For voice mode, check if transcript exists
         if (this.currentMode === 'voice' && !this.voiceTranscript) {
             speechManager.speak('Silakan rekam pertanyaan Anda terlebih dahulu');
@@ -155,9 +156,6 @@ class LihatAjaApp {
         }
 
         this.isProcessing = true;
-
-        // Stop any ongoing speech (for quick successive captures)
-        speechManager.stopSpeech();
 
         // Show loading
         this.showLoading(true);
@@ -186,7 +184,7 @@ class LihatAjaApp {
                 this.voiceTranscript
             );
 
-            // Store result (for history)
+            // Store result
             this.currentResult = {
                 mode: this.currentMode,
                 text: result,
@@ -194,18 +192,11 @@ class LihatAjaApp {
                 voiceQuery: this.currentMode === 'voice' ? this.voiceTranscript : null
             };
 
-            // Auto-save to history
-            this.saveToHistory();
+            // Show result
+            this.showResult(result);
 
-            // Hide loading and reset camera hint
-            this.showLoading(false);
-            document.getElementById('cameraHint').textContent = 'Ketuk layar untuk memotret';
-
-            // Clean text for TTS (remove markdown formatting)
-            const cleanTextForSpeech = this.cleanTextForSpeech(result);
-
-            // Speak result directly (no UI display needed for accessibility)
-            speechManager.speak(cleanTextForSpeech);
+            // Speak result
+            speechManager.speak(result);
 
             // Success feedback
             speechManager.playSuccessSound();
@@ -227,48 +218,6 @@ class LihatAjaApp {
         } finally {
             this.isProcessing = false;
         }
-    }
-
-    cleanTextForSpeech(text) {
-        if (!text) return '';
-
-        let cleaned = text;
-
-        // Remove markdown bold (**text** or __text__)
-        cleaned = cleaned.replace(/\*\*(.+?)\*\*/g, '$1');
-        cleaned = cleaned.replace(/__(.+?)__/g, '$1');
-
-        // Remove markdown italic (*text* or _text_)
-        cleaned = cleaned.replace(/\*(.+?)\*/g, '$1');
-        cleaned = cleaned.replace(/_(.+?)_/g, '$1');
-
-        // Remove markdown headers (# ## ###)
-        cleaned = cleaned.replace(/^#{1,6}\s+/gm, '');
-
-        // Remove markdown list markers (- or * or numbers)
-        cleaned = cleaned.replace(/^\s*[-*+]\s+/gm, '');
-        cleaned = cleaned.replace(/^\s*\d+\.\s+/gm, '');
-
-        // Remove code backticks (`code`)
-        cleaned = cleaned.replace(/`(.+?)`/g, '$1');
-
-        // Remove square brackets from links [text](url) -> text
-        cleaned = cleaned.replace(/\[(.+?)\]\(.+?\)/g, '$1');
-
-        // Replace multiple spaces with single space
-        cleaned = cleaned.replace(/\s+/g, ' ');
-
-        // Replace multiple newlines with period and space (for natural pause)
-        cleaned = cleaned.replace(/\n{2,}/g, '. ');
-        cleaned = cleaned.replace(/\n/g, '. ');
-
-        // Remove extra periods
-        cleaned = cleaned.replace(/\.{2,}/g, '.');
-
-        // Trim whitespace
-        cleaned = cleaned.trim();
-
-        return cleaned;
     }
 
     handleVoiceRecording() {
@@ -319,7 +268,26 @@ class LihatAjaApp {
         }
     }
 
-    // showResult() and showCameraView() removed - voice-only feedback, no visual result needed
+    showResult(text) {
+        // Hide camera, show result
+        document.getElementById('cameraSection').style.display = 'none';
+        document.getElementById('resultSection').style.display = 'block';
+        
+        // Update result text
+        document.getElementById('resultText').textContent = text;
+        
+        // Scroll to result
+        document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    showCameraView() {
+        document.getElementById('resultSection').style.display = 'none';
+        document.getElementById('cameraSection').style.display = 'block';
+        document.getElementById('cameraHint').textContent = 'Ketuk layar untuk memotret';
+        
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     showLoading(show) {
         document.getElementById('loadingIndicator').style.display = show ? 'flex' : 'none';
@@ -327,9 +295,7 @@ class LihatAjaApp {
 
     replaySpeech() {
         if (this.currentResult) {
-            // Clean text before speaking
-            const cleanText = this.cleanTextForSpeech(this.currentResult.text);
-            speechManager.speak(cleanText);
+            speechManager.speak(this.currentResult.text);
         }
     }
 
@@ -361,8 +327,8 @@ class LihatAjaApp {
         localStorage.setItem(this.historyKey, JSON.stringify(history));
         this.loadHistory();
         
-        // Silent save - no toast notification needed for voice-only interface
-        speechManager.playBeep(1200, 50); // Subtle beep only
+        this.showSuccess('Disimpan ke riwayat');
+        speechManager.playBeep(1200, 100);
     }
 
     getHistory() {
@@ -429,9 +395,7 @@ class LihatAjaApp {
     }
 
     playHistoryItem(item) {
-        // Clean text before speaking
-        const cleanText = this.cleanTextForSpeech(item.text);
-        speechManager.speak(cleanText);
+        speechManager.speak(item.text);
         speechManager.playBeep(1000, 100);
     }
 
@@ -534,14 +498,5 @@ class LihatAjaApp {
 
 // Initialize app when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('DOM Content Loaded - Initializing app');
     window.lihatAjaApp = new LihatAjaApp();
-    
-    // Additional debugging - test if camera container is accessible
-    setTimeout(() => {
-        const cameraContainer = document.getElementById('cameraContainer');
-        console.log('Camera container element:', cameraContainer);
-        console.log('Camera container style:', window.getComputedStyle(cameraContainer).pointerEvents);
-        console.log('Camera container z-index:', window.getComputedStyle(cameraContainer).zIndex);
-    }, 1000);
 });
