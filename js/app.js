@@ -144,13 +144,9 @@ class LihatAjaApp {
     async handleCapture() {
         if (this.isProcessing) return;
 
-        // Check auth
-        if (!pollinationsAuth.isAuthenticated()) {
-            this.showError('Silakan hubungkan Pollinations Pay terlebih dahulu');
-            speechManager.speak('Silakan hubungkan Pollinations Pay terlebih dahulu');
-            return;
-        }
-
+        // Note: polli-connect component handles authentication automatically
+        // We can proceed directly to capture
+        
         // For voice mode, check if transcript exists
         if (this.currentMode === 'voice' && !this.voiceTranscript) {
             speechManager.speak('Silakan rekam pertanyaan Anda terlebih dahulu');
@@ -538,5 +534,14 @@ class LihatAjaApp {
 
 // Initialize app when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
+    console.log('DOM Content Loaded - Initializing app');
     window.lihatAjaApp = new LihatAjaApp();
+    
+    // Additional debugging - test if camera container is accessible
+    setTimeout(() => {
+        const cameraContainer = document.getElementById('cameraContainer');
+        console.log('Camera container element:', cameraContainer);
+        console.log('Camera container style:', window.getComputedStyle(cameraContainer).pointerEvents);
+        console.log('Camera container z-index:', window.getComputedStyle(cameraContainer).zIndex);
+    }, 1000);
 });
