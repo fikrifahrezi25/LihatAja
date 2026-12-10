@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="LihatAja - Asisten visual berbasis AI untuk tunanetra dan penyandang gangguan penglihatan">
+    <meta name="theme-color" content="#1a1a1a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <title>LihatAja - Asisten Visual AI</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>👁️</text></svg>">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header role="banner">
+        <div class="header-content">
+            <h1 aria-label="LihatAja, Asisten Visual AI">
+                <span class="logo">👁️</span>
+                LihatAja
+            </h1>
+            <div class="header-controls">
+                <button id="themeToggle" class="icon-btn" aria-label="Ganti Tema Kontras">
+                    🌓
+                </button>
+                <button id="settingsBtn" class="icon-btn" aria-label="Pengaturan">
+                    ⚙️
+                </button>
+            </div>
+        </div>
+        
+        <!-- Auth Status -->
+        <div id="authStatus" class="auth-status" role="status" aria-live="polite">
+            <div id="authLoading" class="auth-loading" style="display:none;">
+                <span>Memeriksa koneksi...</span>
+            </div>
+            <div id="authConnected" class="auth-connected" style="display:none;">
+                <span class="status-indicator">🟢</span>
+                <span>Terhubung ke Pollinations Pay</span>
+                <button id="disconnectBtn" class="btn-link">Putuskan</button>
+            </div>
+            <div id="authDisconnected" class="auth-disconnected">
+                <span class="status-indicator">🔴</span>
+                <span>Belum terhubung</span>
+                <button id="connectBtn" class="btn-primary btn-small">Hubungkan Pollinations Pay</button>
+            </div>
+        </div>
+    </header>
+
+    <main role="main">
+        <!-- Camera View -->
+        <section id="cameraSection" class="camera-section" aria-label="Area Kamera">
+            <div id="cameraContainer" class="camera-container" role="button" tabindex="0" 
+                 aria-label="Ketuk di mana saja untuk mengambil foto dan menganalisis">
+                <video id="cameraVideo" autoplay playsinline aria-hidden="true"></video>
+                <canvas id="captureCanvas" style="display:none;"></canvas>
+                
+                <!-- Camera Overlay -->
+                <div class="camera-overlay">
+                    <div class="camera-hint" role="status" aria-live="polite">
+                        <p id="cameraHint">Ketuk layar untuk memotret</p>
+                    </div>
+                    
+                    <!-- Loading Indicator -->
+                    <div id="loadingIndicator" class="loading-indicator" style="display:none;">
+                        <div class="spinner"></div>
+                        <p>Menganalisis...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mode Selector -->
+            <div class="mode-selector" role="radiogroup" aria-label="Pilih Mode Analisis">
+                <button class="mode-btn active" data-mode="default" aria-checked="true" role="radio">
+                    <span class="mode-icon">🔍</span>
+                    <span class="mode-label">Jelaskan Sekitar</span>
+                </button>
+                <button class="mode-btn" data-mode="ocr" aria-checked="false" role="radio">
+                    <span class="mode-icon">📝</span>
+                    <span class="mode-label">Baca Teks</span>
+                </button>
+                <button class="mode-btn" data-mode="color" aria-checked="false" role="radio">
+                    <span class="mode-icon">🎨</span>
+                    <span class="mode-label">Cek Warna</span>
+                </button>
+                <button class="mode-btn" data-mode="voice" aria-checked="false" role="radio">
+                    <span class="mode-icon">🎤</span>
+                    <span class="mode-label">Tanya Bebas</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Voice Input (for Tanya Bebas mode) -->
+        <section id="voiceSection" class="voice-section" style="display:none;" aria-label="Input Suara">
+            <div class="voice-container">
+                <p id="voiceStatus" role="status" aria-live="assertive">Tekan tombol mikrofon dan berbicara</p>
+                <button id="voiceBtn" class="voice-btn" aria-label="Mulai Rekam Suara">
+                    🎤
+                </button>
+                <p id="voiceTranscript" class="voice-transcript"></p>
+            </div>
+        </section>
+
+        <!-- Result Section -->
+        <section id="resultSection" class="result-section" style="display:none;" aria-label="Hasil Analisis">
+            <div class="result-container">
+                <h2>Hasil Analisis</h2>
+                <div id="resultText" class="result-text" role="article" aria-live="polite"></div>
+                
+                <!-- Speech Controls -->
+                <div class="speech-controls">
+                    <button id="replayBtn" class="btn-secondary btn-large" aria-label="Ulangi Pembacaan Suara">
+                        🔊 Ulangi Suara
+                    </button>
+                    <button id="stopSpeechBtn" class="btn-secondary" aria-label="Hentikan Suara">
+                        ⏸️ Jeda
+                    </button>
+                    <div class="speech-rate">
+                        <label for="speechRate">Kecepatan:</label>
+                        <select id="speechRate" aria-label="Pilih Kecepatan Bicara">
+                            <option value="0.8">Lambat (0.8x)</option>
+                            <option value="1.0" selected>Normal (1.0x)</option>
+                            <option value="1.2">Cepat (1.2x)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button id="newCaptureBtn" class="btn-primary btn-large" aria-label="Ambil Foto Baru">
+                        📷 Foto Baru
+                    </button>
+                    <button id="saveHistoryBtn" class="btn-secondary" aria-label="Simpan ke Riwayat">
+                        💾 Simpan
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section id="historySection" class="history-section" aria-label="Riwayat Analisis">
+            <div class="section-header">
+                <h2>Riwayat</h2>
+                <button id="clearHistoryBtn" class="btn-link" aria-label="Hapus Semua Riwayat">
+                    🗑️ Hapus Semua
+                </button>
+            </div>
+            <div id="historyList" class="history-list" role="list">
+                <p class="empty-state">Belum ada riwayat analisis</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal" style="display:none;" role="dialog" aria-labelledby="settingsTitle" aria-modal="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="settingsTitle">Pengaturan</h2>
+                <button id="closeSettingsBtn" class="icon-btn" aria-label="Tutup Pengaturan">
+                    ✕
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <h3>Model AI</h3>
+                    <select id="modelSelect" aria-label="Pilih Model AI">
+                        <option value="openai">OpenAI GPT-4o (Akurat)</option>
+                        <option value="gemini-flash">Gemini Flash (Hemat)</option>
+                    </select>
+                    <p class="setting-hint">Model yang lebih hemat menggunakan lebih sedikit Pollen</p>
+                </div>
+
+                <div class="setting-group">
+                    <h3>Kualitas Gambar</h3>
+                    <select id="imageQualitySelect" aria-label="Pilih Kualitas Gambar">
+                        <option value="0.6">Rendah (Hemat)</option>
+                        <option value="0.8" selected>Standar (Rekomendasi)</option>
+                        <option value="1.0">Tinggi (Lebih Jelas)</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <h3>Efek Suara & Getaran</h3>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="soundEffectsToggle" checked aria-label="Aktifkan Efek Suara">
+                        <span>Efek Suara</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="vibrationToggle" checked aria-label="Aktifkan Getaran">
+                        <span>Getaran (Haptic)</span>
+                    </label>
+                </div>
+
+                <div class="setting-group">
+                    <h3>Tentang Aplikasi</h3>
+                    <p>LihatAja v1.0</p>
+                    <p class="setting-hint">Asisten visual berbasis AI untuk tunanetra dan penyandang gangguan penglihatan, dibuat untuk Pollinations.AI Quest.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Toast -->
+    <div id="errorToast" class="toast error-toast" style="display:none;" role="alert" aria-live="assertive">
+        <span id="errorMessage"></span>
+    </div>
+
+    <!-- Success Toast -->
+    <div id="successToast" class="toast success-toast" style="display:none;" role="status" aria-live="polite">
+        <span id="successMessage"></span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script src="js/speech.js"></script>
+    <script src="js/camera.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
