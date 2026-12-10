@@ -1,0 +1,157 @@
+/**
+ * api.js - Pollinations AI Vision API Integration
+ * Endpoint: https://gen.pollinations.ai/v1/chat/completions
+ */
+
+class PollinationsAPI {
+    constructor() {
+        this.baseUrl = 'https://gen.pollinations.ai/v1/chat/completions';
+        this.model = 'openai'; // Default model
+        this.maxTokens = 400;
+        
+        // System prompts for different modes
+        this.systemPrompts = {
+            default: "Kamu adalah LihatAja, asisten visual yang ramah, jelas, dan ringkas untuk pengguna tunanetra di Indonesia. Jelaskan apa yang terlihat di kamera secara langsung tanpa basa-basi pembuka. Sebutkan objek utama, posisi relatifnya (kiri, kanan, depan), warna dominan, potensi bahaya/halangan di jalan, serta bacakan teks jika ada.",
+            
+            ocr: "Kamu adalah LihatAja, asisten visual untuk tunanetra. Fokus pada membaca dan mengekstrak semua teks/tulisan yang terlihat di gambar. Bacakan dengan akurat dan jelas termasuk angka, nominal uang, label, dokumen, atau apapun yang tertulis. Jika tidak ada teks, katakan dengan jelas.",
+            
+            color: "Kamu adalah LihatAja, asisten visual untuk tunanetra. Fokus pada mengidentifikasi warna dan motif benda atau pakaian yang terlihat di gambar. Sebutkan warna dominan, warna aksen, pola/motif jika ada, dan kombinasi warna secara detail.",
+            
+            voice: "Kamu adalah LihatAja, asisten visual untuk tunanetra. Jawab pertanyaan pengguna tentang apa yang terlihat di gambar dengan jelas dan langsung to the point. Berikan informasi yang relevan sesuai pertanyaan."
+        };
+    }
+
+    async analyzeImage(base64Image, mode = 'default', userPrompt = '') {
+        // Check authentication
+        if (!pollinationsAuth.isAuthenticated()) {
+            throw new Error('Belum terhubung ke Pollinations Pay. Silakan hubungkan akun terlebih dahulu.');
+        }
+
+        // Get system prompt based on mode
+        const systemPrompt = this.systemPrompts[mode] || this.systemPrompts.default;
+
+        // Build user prompt based on mode
+        let textPrompt = '';
+        
+        switch (mode) {
+            case 'default':
+                textPrompt = 'Jelaskan apa yang ada di gambar ini secara detail.';
+                break;
+            case 'ocr':
+                textPrompt = 'Baca dan bacakan semua teks/tulisan yang ada di gambar ini.';
+                break;
+            case 'color':
+                textPrompt = 'Identifikasi warna dan motif dari benda/pakaian di gambar ini.';
+                break;
+            case 'voice':
+                textPrompt = userPrompt || 'Apa yang ada di gambar ini?';
+                break;
+            default:
+                textPrompt = 'Jelaskan apa yang ada di gambar ini.';
+        }
+
+        // Build request payload
+        const payload = {
+            model: this.model,
+            messages: [
+                {
+                    role: 'system',
+                    content: systemPrompt
+                },
+                {
+                    role: 'user',
+                    content: [
+                        {
+                            type: 'text',
+                            text: textPrompt
+                        },
+                        {
+                            type: 'image_url',
+                            image_url: {
+                                url: base64Image
+                            }
+                        }
+                    ]
+                }
+            ],
+            max_tokens: this.maxTokens,
+            temperature: 0.7
+        };
+
+        try {
+            console.log('Sending request to Pollinations API...');
+            console.log('Mode:', mode);
+            console.log('Model:', this.model);
+
+            const response = await fetch(this.baseUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...pollinationsAuth.getAuthHeaders()
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                console.error('API Error Response:', errorData);
+                
+                // Handle specific error codes
+                if (response.status === 401) {
+                    throw new Error('API key tidak valid. Silakan hubungkan ulang ke Pollinations Pay.');
+                } else if (response.status === 402) {
+                    throw new Error('Saldo Pollen Anda habis. Silakan isi ulang saldo di Pollinations Pay.');
+                } else if (response.status === 429) {
+                    throw new Error('Terlalu banyak permintaan. Silakan tunggu sebentar.');
+                } else if (response.status === 500) {
+                    throw new Error('Server Pollinations mengalami masalah. Silakan coba lagi nanti.');
+                } else {
+                    throw new Error(`API Error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
+                }
+            }
+
+            const data = await response.json();
+            console.log('API Response received');
+
+            // Extract result text
+            if (data.choices && data.choices.length > 0) {
+                const resultText = data.choices[0].message.content;
+                console.log('Analysis result:', resultText.substring(0, 100) + '...');
+                return resultText;
+            } else {
+                throw new Error('Respons API tidak valid atau kosong');
+            }
+
+        } catch (error) {
+            console.error('API Request Error:', error);
+            
+            // Network errors
+            if (error instanceof TypeError && error.message.includes('fetch')) {
+                throw new Error('Koneksi internet bermasalah. Periksa koneksi Anda dan coba lagi.');
+            }
+            
+            // Re-throw other errors
+            throw error;
+        }
+    }
+
+    setModel(model) {
+        this.model = model;
+        console.log(`Model changed to: ${model}`);
+    }
+
+    getModel() {
+        return this.model;
+    }
+
+    // Get available models
+    getAvailableModels() {
+        return [
+            { value: 'openai', label: 'OpenAI GPT-4o (Akurat)' },
+            { value: 'gemini-flash', label: 'Gemini Flash (Hemat)' }
+        ];
+    }
+}
+
+// Initialize global API instance
+const pollinationsAPI = new PollinationsAPI();
