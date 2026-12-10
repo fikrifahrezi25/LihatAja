@@ -120,13 +120,6 @@ header {
     font-size: 0.8rem;
 }
 
-/* Pollinations Connect - Ensure it doesn't block camera clicks */
-polli-connect {
-    display: block;
-    position: relative;
-    z-index: 1;
-}
-
 /* Main */
 main {
     padding-bottom: 2rem;
@@ -147,7 +140,6 @@ main {
     overflow: hidden;
     cursor: pointer;
     border-bottom: 3px solid var(--accent-primary);
-    z-index: 10;
 }
 
 .camera-container:focus {
