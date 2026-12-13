@@ -149,8 +149,7 @@ class PollinationsAPI {
     // Get available models
     getAvailableModels() {
         return [
-            { value: 'openai', label: 'OpenAI GPT-4o (Akurat)' },
-            { value: 'gemini-flash', label: 'Gemini Flash (Hemat)' }
+            { value: 'openai', label: 'OpenAI GPT-4o (Akurat)' }
         ];
     }
 }
