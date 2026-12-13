@@ -2,9 +2,9 @@
 
 [![Made with pollinations.ai](https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg)](https://pollinations.ai/?ref=badge)
 
-**Asisten Visual Berbasis AI untuk Tunanetra dan Penyandang Gangguan Penglihatan**
+**AI-Powered Camera Assistant for Blind Users Running on Pollinations**
 
-LihatAja adalah aplikasi web progresif (PWA) yang menggunakan teknologi AI vision models dari Pollinations.AI untuk membantu pengguna tunanetra atau gangguan penglihatan memahami lingkungan sekitar mereka melalui kamera smartphone.
+LihatAja is a camera assistant built for blind users. It runs on Pollinations, using their AI vision API to help visually impaired users understand their surroundings through their smartphone camera.
 
 Built for **Pollinations Quest #20023 [pollinations/pollinations#20023](https://github.com/pollinations/pollinations/issues/20022): Point your camera and learn what you see**
 
