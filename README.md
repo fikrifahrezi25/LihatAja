@@ -2,7 +2,7 @@
 
 [![Made with pollinations.ai](https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg)](https://pollinations.ai/?ref=badge)
 
-**AI-Powered Camera Assistant for Blind Users Running on Pollinations**
+**Camera assistant for blind users running on Pollinations AI**
 
 LihatAja is a camera assistant built for blind users. It runs on Pollinations, using their AI vision API to help visually impaired users understand their surroundings through their smartphone camera.
 
@@ -108,8 +108,7 @@ Mode ini memungkinkan Anda bertanya pertanyaan spesifik tentang foto:
 Tekan tombol **⚙️ Pengaturan** di header untuk mengatur:
 
 ### Model AI
-- **OpenAI GPT-4o** (Akurat, lebih mahal)
-- **Gemini Flash** (Hemat biaya, cukup akurat)
+- **OpenAI GPT-4o** (Model vision berkualitas tinggi)
 
 ### Kualitas Gambar
 - **Rendah (0.6)**: Hemat bandwidth & saldo, kurang detail
@@ -165,8 +164,7 @@ Setelah diinstall, LihatAja akan buka dalam mode fullscreen tanpa UI browser.
 - **LocalStorage**: Penyimpanan token, riwayat, dan pengaturan
 
 ### Vision Models
-- **OpenAI GPT-4o / GPT-4o-mini**: Model utama dengan akurasi tinggi
-- **Gemini Flash**: Model alternatif hemat biaya
+- **OpenAI GPT-4o / GPT-4o-mini**: Model vision dengan akurasi tinggi
 
 ---
 
@@ -222,7 +220,6 @@ app/
 
 ### Aplikasi lemot / loading lama
 - **Turunkan kualitas gambar** di pengaturan (pilih "Rendah")
-- **Gunakan model hemat** (Gemini Flash)
 - **Periksa koneksi internet**
 
 ---
@@ -234,7 +231,6 @@ LihatAja menggunakan sistem **Bring Your Own Pollen (BYOP)** dari Pollinations.A
 - **Anda perlu akun Pollinations Pay** dengan saldo Pollen
 - **Setiap analisis vision** akan mendeduct saldo Anda
 - Biaya bervariasi tergantung:
-  - Model yang dipilih (OpenAI lebih mahal dari Gemini)
   - Ukuran gambar (kualitas tinggi lebih mahal)
   - Panjang respons (max_tokens: 400)
 
@@ -261,7 +257,7 @@ Aplikasi ini dibuat untuk **Pollinations.AI Quest** dan bersifat open-source unt
 ## 🙏 Kredit
 
 - **Pollinations.AI**: Vision AI API & Pollinations Pay infrastructure
-- **OpenAI & Google**: Vision models (GPT-4o, Gemini Flash)
+- **OpenAI**: Vision models (GPT-4o)
 - **Web Speech API**: Browser-native TTS & STT
 - **MDN Web Docs**: Dokumentasi WebRTC, Web Audio, dan APIs lainnya
 
